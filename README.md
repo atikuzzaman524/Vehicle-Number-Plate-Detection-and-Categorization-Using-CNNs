@@ -12,6 +12,40 @@ URL: https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9068049&isnumber=9
 
 # Dataset used: [Download Dataset](https://drive.google.com/file/d/1T2Y9Uo0yQA4CddqAKRcDWIcKs4G95XkF/view?usp=sharing)
 
+## Run the video demo
+
+[Watch the recorded output](DemoTest/FinalOut.mp4) to see the detector locate a plate and the CNN classify its Bengali class letter. To try the model on your own video, start in the repository root. The pretrained files are included, so you can skip training and the dataset download.
+
+### 1. Check the environment
+
+Use a desktop Python environment with NumPy, Matplotlib, OpenCV with GUI support, and a compatible Keras installation with HDF5 support. The original script uses the legacy Keras APIs `K.set_image_dim_ordering('th')` and `model.predict_classes`. If either raises an `AttributeError`, check your Keras version before troubleshooting file paths.
+
+### 2. Set the model and video paths
+
+In [Codes/finalTest.py](Codes/finalTest.py), replace the three existing assignments for `model`, `plate_cascade`, and `cap` with the lines below. The script expects `CarPlate.xml`, but the cascade in this repository is named `Haar_model.xml`. Change `input.mp4` to the path of your video or use `cv2.VideoCapture(0)` for a webcam.
+
+```python
+model = load_model("Models/model.hdf5")
+plate_cascade = cv2.CascadeClassifier("Models/Haar_model.xml")
+cap = cv2.VideoCapture("input.mp4")
+```
+
+For a video file, stop the loop at the end of the stream. Replace the existing `cap.read()` line inside `while True` with the following block, keeping it above `cv2.cvtColor` and indented inside the loop.
+
+```python
+    ret, img = cap.read()
+    if not ret:
+        break
+```
+
+### 3. Start the demo
+
+```bash
+python Codes/finalTest.py
+```
+
+The preview displays a bounding box and a class label (`CHA`, `GA`, `GHA`, or `KHA`) when a plate is detected. Press **Esc** in the preview window to exit. If the window closes immediately, check that OpenCV can open your video and read the first frame.
+
 ## Demo Vehicle Number Plate detection and Categorization:
 ![Demo Car plate detection](https://github.com/atikuzzaman524/Vehicle-Number-Plate-Detection-and-Categorization-Using-CNNs/blob/main/DemoTest/PlateDetection.PNG)
 ![Demo Car plate Categorization](https://github.com/atikuzzaman524/Vehicle-Number-Plate-Detection-and-Categorization-Using-CNNs/blob/main/DemoTest/FinalOut.gif)
